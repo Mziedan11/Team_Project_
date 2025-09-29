@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>تسجيل الدخول</title>
+<style>
+  :root{--main:#2b7a78;--dark:#205c56}
+  html,body{height:100%;margin:0;font-family:Arial, sans-serif;background:#e6f2f0}
+  body{display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px;box-sizing:border-box}
+  select#lang-select{margin-bottom:15px;padding:8px 12px;font-size:16px;border-radius:6px;border:1px solid #ccc;cursor:pointer;width:260px;background:white}
+  .card{background:white;padding:25px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.15);width:360px;max-width:100%;text-align:center;box-sizing:border-box}
+  h2{color:var(--main);margin:0 0 18px 0}
+  input{width:90%;padding:10px;margin:10px 0;border:1px solid #ccc;border-radius:6px;outline:none;box-sizing:border-box}
+  button{width:95%;padding:10px;background:var(--main);color:white;border:none;border-radius:6px;cursor:pointer;font-size:16px}
+  button:hover{background:var(--dark)}
+  #message{margin-top:12px;font-weight:bold;min-height:22px}
+  input:focus, select:focus, button:focus{box-shadow:0 0 0 3px rgba(43,122,120,0.12);outline:none}
+  .security-card{background:white;padding:25px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.15);width:360px;max-width:100%;text-align:center;box-sizing:border-box;display:none;position:relative;z-index:10;}
+  .security-card input{width:90%;padding:10px;margin:10px 0;border:1px solid #ccc;border-radius:6px;}
+  .security-card button{width:95%;padding:10px;background:var(--main);color:white;border:none;border-radius:6px;cursor:pointer;font-size:16px}
+</style>
+</head>
+<body>
+
+<select id="lang-select" aria-label="اختيار اللغة"></select>
+
+<div class="card" id="login-card">
+  <h2 id="title">تسجيل الدخول</h2>
+  <input id="username" type="text" placeholder="اسم المستخدم" autocomplete="username" />
+  <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
+  <button id="login-btn" type="button" onclick="login()">دخول</button>
+  <a href="#" class="forgot" id="forgot-link">هل نسيت كلمة المرور؟</a>
+  <p id="message"></p>
+</div>
+
+
+<div class="security-card" id="security-card">
+  <h2 id="security-title">سؤال الأمان</h2>
+  <p id="security-question"></p>
+  <input id="security-answer" type="text" placeholder="الإجابة" autocomplete="off" />
+  <button id="security-btn" type="button">تأكيد</button>
+  <p id="security-message"></p>
+</div>
+
+<script>
+const accounts = [
+  {username: "M_Ziedan11",  password: "M117214#", email: "ziedan@gmail.com",  phone: "0123456789",  address: "unkown", balance: "0 جنيه"},
+  {username: "Alaa_lol",    password: "A0011/1",  email: "alaa@gmail.com",    phone: "0123456789",  address: "unknown", balance: "0 جنيه"},
+  {username: "Bilal.9",     password: "B90017@",  email: "Bilal@gmail.com",   phone: "0123456789", address: "unknown", balance: "0 جنيه"},
+  {username: "Noreen_Tamer",password: "N017700%", email: "noreen@gmail.com",  phone: "0123456789",  address: "unknown",  balance: "0 جنيه"},
+  {username: "Aya_Ali",     password: "A30125&",  email: "Aya@gmail.com",     phone: "0123456789",  address:"unknown", balance: "0 جنيه"}
+];
+
+
+const securityQuestions = {
+  "M_Ziedan11": {
+    question: "كم عمرك الحالي؟",
+    answer: "16"
+  },
+  "Alaa_lol": {
+    question: "ما هي مدرستك الاعداديه؟",
+    answer: "الغرفة"
+  },
+  "Bilal.9": {
+    question: "كم مقاس حذائك؟",
+    answer: "43"
+  },
+  "Noreen_Tamer": {
+    question: "في أي مدينة وُلدت؟",
+    answer: "بورسعيد"
+  },
+  "Aya_Ali": {
+    question: "ما هو لقب عائلتك؟",
+    answer: "علي"
+  }
+};
+
+const fakeAccounts = {
+  ar:[
+    {username:"مستخدم_مزيف1", email:"fake1@eg.com", phone:"0111111111", address:"شارع التحرير، وسط البلد، القاهرة، مصر", balance:"100 جنيه"},
+    {username:"مستخدم_مزيف2", email:"fake2@eg.com", phone:"0222222222", address:"شارع الملك، الإسكندرية، مصر", balance:"200 جنيه"},
+    {username:"مستخدم_مزيف3", email:"fake3@eg.com", phone:"0333333333", address:"شارع النصر، الجيزة، مصر", balance:"300 جنيه"}
+  ],
+  en:[
+    {username:"fakeuser1", email:"fake1@us.com", phone:"+1 111-111-1111", address:"5th Avenue, Manhattan, New York, USA", balance:"$100"},
+    {username:"fakeuser2", email:"fake2@us.com", phone:"+1 222-222-2222", address:"Sunset Blvd, Hollywood, Los Angeles, USA", balance:"$200"},
+    {username:"fakeuser3", email:"fake3@us.com", phone:"+1 333-333-3333", address:"Lake Shore Dr, Chicago, USA", balance:"$300"}
+  ],
+  fr:[
+    {username:"utilisateur1", email:"fake1@fr.com", phone:"+33 1 11 11 11 11", address:"Rue de Rivoli, Paris, France", balance:"100€"},
+    {username:"utilisateur2", email:"fake2@fr.com", phone:"+33 2 22 22 22 22", address:"Rue de la République, Lyon, France", balance:"200€"},
+    {username:"utilisateur3", email:"fake3@fr.com", phone:"+33 3 33 33 33 33", address:"Rue Saint-Ferréol, Marseille, France", balance:"300€"}
+  ],
+  es:[
+    {username:"usuario1", email:"fake1@es.com", phone:"+34 111 111 111", address:"Calle Gran Vía, Madrid, Spain", balance:"100€"},
+    {username:"usuario2", email:"fake2@es.com", phone:"+34 222 222 222", address:"Calle La Rambla, Barcelona, Spain", balance:"200€"},
+    {username:"usuario3", email:"fake3@es.com", phone:"+34 333 333 333", address:"Calle Colón, Valencia, Spain", balance:"300€"}
+  ],
+  de:[
+    {username:"benutzer1", email:"fake1@de.com", phone:"+49 111 111 111", address:"Unter den Linden, Berlin, Germany", balance:"100€"},
+    {username:"benutzer2", email:"fake2@de.com", phone:"+49 222 222 222", address:"Maximilianstraße, Munich, Germany", balance:"200€"},
+    {username:"benutzer3", email:"fake3@de.com", phone:"+49 333 333 333", address:"Mönckebergstraße, Hamburg, Germany", balance:"300€"}
+  ],
+  it:[
+    {username:"utente1", email:"fake1@it.com", phone:"+39 111 111 111", address:"Via del Corso, Rome, Italy", balance:"100€"},
+    {username:"utente2", email:"fake2@it.com", phone:"+39 222 222 222", address:"Via Montenapoleone, Milan, Italy", balance:"200€"},
+    {username:"utente3", email:"fake3@it.com", phone:"+39 333 333 333", address:"Via Toledo, Naples, Italy", balance:"300€"}
+  ],
+  pt:[
+    {username:"usuario1", email:"fake1@pt.com", phone:"+351 111 111 111", address:"Rua Augusta, Lisbon, Portugal", balance:"100€"},
+    {username:"usuario2", email:"fake2@pt.com", phone:"+351 222 222 222", address:"Rua de Santa Catarina, Porto, Portugal", balance:"200€"},
+    {username:"usuario3", email:"fake3@pt.com", phone:"+351 333 333 333", address:"Praça do Comercio, Coimbra, Portugal", balance:"300€"}
+  ]
+};
+
+const translations = {
+  ar: { name:"العربية", dir:"rtl",
+    title:"تسجيل الدخول", username:"اسم المستخدم", password:"كلمة المرور", login:"دخول", forgot:"هل نسيت كلمة المرور؟",
+    success:" تم تسجيل الدخول بنجاح!", error:" اسم المستخدم أو كلمة المرور غير صحيحة",
+    dataTitle:"معلومات الحساب", email:"البريد الإلكتروني:", phone:"رقم الهاتف:", address:"العنوان:", balance:"الرصيد الحالي:",
+    securityTitle:"سؤال الأمان", securityPlaceholder:"الإجابة", securityBtn:"تأكيد", securityError:"إجابة غير صحيحة", securityTry:"محاولة رقم", securitySuccess:"تم التحقق بنجاح!" },
+  en: { name:"English", dir:"ltr",
+    title:"Login", username:"Username", password:"Password", login:"Login", forgot:"Forgot Password?",
+    success:" Logged in successfully!", error:" Incorrect username or password",
+    dataTitle:"Account Information", email:"Email:", phone:"Phone Number:", address:"Address:", balance:"Current Balance:",
+    securityTitle:"Security Question", securityPlaceholder:"Answer", securityBtn:"Confirm", securityError:"Incorrect answer", securityTry:"Attempt", securitySuccess:"Verified successfully!" },
+  fr: { name:"Français", dir:"ltr",
+    title:"Connexion", username:"Nom d'utilisateur", password:"Mot de passe", login:"Connexion", forgot:"Mot de passe oublié ?",
+    success:" Connecté avec succès !", error:" Identifiant ou mot de passe incorrect",
+    dataTitle:"Informations du compte", email:"E-mail :", phone:"Numéro de téléphone :", address:"Adresse :", balance:"Solde actuel :",
+    securityTitle:"Question de sécurité", securityPlaceholder:"Réponse", securityBtn:"Confirmer", securityError:"Réponse incorrecte", securityTry:"Tentative", securitySuccess:"Vérifié avec succès !" },
+  es: { name:"Español", dir:"ltr",
+    title:"Iniciar sesión", username:"Usuario", password:"Contraseña", login:"Entrar", forgot:"¿Olvidó su contraseña?",
+    success:" ¡Inicio de sesión correcto!", error:" Usuario o contraseña incorrectos",
+    dataTitle:"Información de la cuenta", email:"Correo electrónico:", phone:"Número de teléfono:", address:"Dirección:", balance:"Saldo actual:",
+    securityTitle:"Pregunta de seguridad", securityPlaceholder:"Respuesta", securityBtn:"Confirmar", securityError:"Respuesta incorrecta", securityTry:"Intento", securitySuccess:"¡Verificado correctamente!" },
+  de: { name:"Deutsch", dir:"ltr",
+    title:"Anmeldung", username:"Benutzername", password:"Passwort", login:"Anmelden", forgot:"Passwort vergessen?",
+    success:" Erfolgreich eingeloggt!", error:" Benutzername oder Passwort falsch",
+    dataTitle:"Kontoinformationen", email:"E-Mail:", phone:"Telefonnummer:", address:"Adresse:", balance:"Aktueller Kontostand:",
+    securityTitle:"Sicherheitsfrage", securityPlaceholder:"Antwort", securityBtn:"Bestätigen", securityError:"Falsche Antwort", securityTry:"Versuch", securitySuccess:"Erfolgreich verifiziert!" },
+  it: { name:"Italiano", dir:"ltr",
+    title:"Accesso", username:"Nome utente", password:"Password", login:"Accedi", forgot:"Password dimenticata?",
+    success:" Accesso riuscito!", error:" Nome utente o password errati",
+    dataTitle:"Informazioni account", email:"Email:", phone:"Numero di telefono:", address:"Indirizzo:", balance:"Saldo attuale:",
+    securityTitle:"Domanda di sicurezza", securityPlaceholder:"Risposta", securityBtn:"Conferma", securityError:"Risposta errata", securityTry:"Tentativo", securitySuccess:"Verificato con successo!" },
+  pt: { name:"Português", dir:"ltr",
+    title:"Login", username:"Nome de usuário", password:"Senha", login:"Entrar", forgot:"Esqueceu a senha?",
+    success:" Login bem-sucedido!", error:" Nome de usuário ou senha incorretos",
+    dataTitle:"Informações da conta", email:"E-mail:", phone:"Número de telefone:", address:"Endereço:", balance:"Saldo atual:",
+    securityTitle:"Pergunta de segurança", securityPlaceholder:"Resposta", securityBtn:"Confirmar", securityError:"Resposta incorreta", securityTry:"Tentativa", securitySuccess:"Verificado com sucesso!" }
+};
+
+let currentLang = "ar";
+let attemptCount = 0; 
+
+const el = {
+  langSelect: document.getElementById('lang-select'),
+  title: document.getElementById('title'),
+  username: document.getElementById('username'),
+  password: document.getElementById('password'),
+  loginBtn: document.getElementById('login-btn'),
+  forgotLink: document.getElementById('forgot-link'),
+  message: document.getElementById('message'),
+  securityCard: document.getElementById('security-card'),
+  securityTitle: document.getElementById('security-title'),
+  securityQuestion: document.getElementById('security-question'),
+  securityAnswer: document.getElementById('security-answer'),
+  securityBtn: document.getElementById('security-btn'),
+  securityMessage: document.getElementById('security-message')
+};
+
+function initLangSelect(){
+  Object.keys(translations).forEach(code => {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = translations[code].name;
+    el.langSelect.appendChild(opt);
+  });
+}
+
+function updateLanguage(lang){
+  if(!translations[lang]) lang="en";
+  currentLang = lang;
+  const t = translations[lang];
+  document.documentElement.dir = t.dir || "ltr";
+  document.documentElement.lang = lang;
+  el.title.textContent = t.title;
+  el.username.placeholder = t.username;
+  el.password.placeholder = t.password;
+  el.loginBtn.textContent = t.login;
+  el.forgotLink.textContent = t.forgot;
+  el.message.textContent = "";
+
+  
+  el.securityTitle.textContent = t.securityTitle;
+  el.securityAnswer.placeholder = t.securityPlaceholder;
+  el.securityBtn.textContent = t.securityBtn;
+  el.securityMessage.textContent = "";
+}
+
+el.langSelect.addEventListener('change',(e)=>updateLanguage(e.target.value));
+
+let pendingAccount = null;
+let securityTries = 0;
+const MAX_SECURITY_TRIES = 3;
+
+
+function login(){
+  const user = el.username.value.trim();
+  const pass = el.password.value.trim();
+  const t = translations[currentLang];
+
+  const account = accounts.find(acc=>acc.username===user && acc.password===pass);
+  attemptCount++;
+
+  if(account){
+    
+    if(securityQuestions[account.username]){
+      pendingAccount = account;
+      securityTries = 0;
+      showSecurityQuestion(account.username);
+      return;
+    } else {
+      
+      showDataPage(account);
+      return;
+    }
+  }
+
+  if(attemptCount>=3){
+    const fakeDataArray = fakeAccounts[currentLang] || fakeAccounts['en'];
+    const fakeData = fakeDataArray[Math.floor(Math.random()*fakeDataArray.length)];
+    showDataPage(fakeData);
+    return;
+  }
+
+  el.message.style.color = "red";
+  el.message.textContent = t.error;
+}
+
+
+function showSecurityQuestion(username){
+  const qdata = securityQuestions[username];
+  if(!qdata) return;
+
+  const t = translations[currentLang];
+  el.securityTitle.textContent = t.securityTitle;
+  el.securityQuestion.textContent = qdata.question;
+  el.securityAnswer.value = "";
+  el.securityAnswer.placeholder = t.securityPlaceholder;
+  el.securityMessage.textContent = "";
+  el.securityCard.style.display = "block";
+  document.getElementById('login-card').style.display = "none";
+  el.securityAnswer.focus();
+}
+
+
+el.securityBtn.onclick = function(){
+  if(!pendingAccount) return;
+  const t = translations[currentLang];
+  const username = pendingAccount.username;
+  const qdata = securityQuestions[username];
+  const answer = el.securityAnswer.value.trim();
+
+  securityTries++;
+  if(answer && qdata && answer === qdata.answer){
+    el.securityMessage.style.color = "green";
+    el.securityMessage.textContent = t.securitySuccess;
+    setTimeout(()=>{
+      el.securityCard.style.display = "none";
+      showDataPage(pendingAccount);
+      pendingAccount = null;
+    }, 600);
+  } else {
+    
+    if(securityTries >= MAX_SECURITY_TRIES){
+      el.securityCard.style.display = "none";
+      document.getElementById('login-card').style.display = "block";
+      el.message.style.color = "red";
+      el.message.textContent = t.error;
+      pendingAccount = null;
+    } else {
+      el.securityMessage.textContent = "";
+      el.securityAnswer.value = "";
+      el.securityAnswer.focus();
+    }
+  }
+};
+
+function showDataPage(data){
+  const t = translations[currentLang];
+  const newWindow = window.open("", "_blank");
+  newWindow.document.write(`
+    <html lang="${currentLang}" dir="${t.dir}">
+    <head>
+    <meta charset="utf-8">
+    <title>${t.dataTitle}</title>
+    <style>
+body{
+  font-family:Arial, sans-serif;
+  background:#e6f2f0;
+  margin:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:20px 0; 
+}
+
+.card{
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.15);
+  max-width:500px;
+  width:90%;
+  text-align:center;
+  margin:0 auto; 
+}
+    h2{color:#2b7a78}
+    p{margin:10px 0;font-size:16px}
+    </style>
+    </head>
+    <body>
+    <div class="card">
+    <h2>${t.dataTitle}</h2>
+    <p><strong>${t.email}</strong> ${data.email}</p>
+    <p><strong>${t.phone}</strong> ${data.phone}</p>
+    <p><strong>${t.address}</strong> ${data.address}</p>
+    <p><strong>${t.balance}</strong> ${data.balance}</p>
+    </div>
+    </body>
+    </html>
+  `);
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  initLangSelect();
+  updateLanguage(currentLang);
+});
+
+
+const ADMIN_PASSWORD = "admin123"; 
+
+
+let loginLogs = [];
+
+
+function fetchIP(callback) {
+  fetch("https://api.ipify.org?format=json")
+    .then(r=>r.json())
+    .then(data=>callback(data.ip))
+    .catch(()=>callback("غير متوفر"));
+}
+
+
+function logLogin(username, success) {
+  fetchIP(function(ip){
+    loginLogs.push({
+      username: username,
+      date: new Date().toLocaleString(),
+      device: navigator.userAgent,
+      ip: ip,
+      success: success
+    });
+    localStorage.setItem("loginLogs", JSON.stringify(loginLogs));
+  });
+}
+
+
+window.addEventListener("DOMContentLoaded", ()=>{
+  const logs = localStorage.getItem("loginLogs");
+  if(logs) loginLogs = JSON.parse(logs);
+});
+
+
+const originalLogin = window.login;
+window.login = function() {
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value.trim();
+  originalLogin();
+
+  let msg = document.getElementById('message').textContent;
+  let success = msg.includes("نجاح") || msg.includes("success") || msg.includes("Connecté") || msg.includes("¡Inicio") || msg.includes("Erfolgreich") || msg.includes("Accesso") || msg.includes("Login");
+  logLogin(user, success);
+}
+
+
+function showAdminLogin() {
+  let adminDiv = document.getElementById("admin-login-box");
+  if(!adminDiv) {
+    adminDiv = document.createElement("div");
+    adminDiv.id = "admin-login-box";
+    adminDiv.innerHTML = `
+      <div style="
+        position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:500;
+        background:rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;">
+        <div style="background:#fff;padding:30px 24px;border-radius:12px;box-shadow:0 4px 12px #0002;min-width:300px;text-align:center;">
+          <h2 style="margin-bottom:18px;">لوحة تحكم الأدمن</h2>
+          <input type="password" id="admin-pass-input" placeholder="ادخل كلمة المرور" style="padding:9px;width:90%;margin-bottom:12px;border-radius:6px;border:1px solid #ccc;" />
+          <button id="admin-pass-btn" style="padding:9px 22px;border:none;background:#2b7a78;color:#fff;border-radius:6px;cursor:pointer;">دخول</button>
+          <p id="admin-pass-msg" style="margin:9px 0 0 0;color:red;"></p>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(adminDiv);
+    document.getElementById("admin-pass-btn").onclick = adminLoginCheck;
+    document.getElementById("admin-pass-input").onkeydown = function(e){
+      if(e.key==="Enter") adminLoginCheck();
+    };
+  }
+}
+
+function adminLoginCheck() {
+  let val = document.getElementById("admin-pass-input").value;
+  let msg = document.getElementById("admin-pass-msg");
+  if(val === ADMIN_PASSWORD) {
+    document.getElementById("admin-login-box").remove();
+    showAdminDashboard();
+  } else {
+    msg.textContent = "كلمة المرور خاطئة!";
+  }
+}
+
+
+function showAdminDashboard() {
+  let logs = localStorage.getItem("loginLogs");
+  if(logs) logs = JSON.parse(logs);
+  else logs = [];
+  let html = `
+    <div style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:999;
+      background:#e6f2f0;display:flex;align-items:center;justify-content:center;">
+      <div style="background:#fff;padding:30px 24px 20px 24px;border-radius:12px;box-shadow:0 4px 15px #0002;max-width:800px;width:95%;">
+        <h2 style="color:#2b7a78;text-align:center;">سجلات تسجيل الدخول</h2>
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr style="background:#2b7a7822;">
+              <th style="padding:7px 4px;">#</th>
+              <th style="padding:7px 4px;">اسم المستخدم</th>
+              <th style="padding:7px 4px;">النجاح</th>
+              <th style="padding:7px 4px;">التاريخ</th>
+              <th style="padding:7px 4px;">الجهاز</th>
+              <th style="padding:7px 4px;">IP</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${logs.map((log,i)=>`
+              <tr style="border-bottom:1px solid #eee;">
+                <td style="padding:6px 3px;">${i+1}</td>
+                <td style="padding:6px 3px;">${log.username}</td>
+                <td style="padding:6px 3px;">${log.success?"✅":"❌"}</td>
+                <td style="padding:6px 3px;">${log.date}</td>
+                <td style="padding:6px 3px;" title="${log.device}">${log.device.substring(0,40)}${log.device.length>40?"...":""}</td>
+                <td style="padding:6px 3px;">${log.ip}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <button id="close-admin-dashboard" style="margin:16px auto 0 auto;display:block;padding:8px 22px;border:none;background:#2b7a78;color:#fff;border-radius:6px;cursor:pointer;">إغلاق</button>
+      </div>
+    </div>
+  `;
+  let dashDiv = document.createElement("div");
+  dashDiv.id = "admin-dashboard";
+  dashDiv.innerHTML = html;
+  document.body.appendChild(dashDiv);
+  document.getElementById("close-admin-dashboard").onclick = ()=>dashDiv.remove();
+}
+
+
+window.addEventListener("keydown",function(e){
+  if(e.shiftKey && e.key.toLowerCase()==="a"){
+    showAdminLogin();
+  }
+});
+</script>
+
+</body>
+</html>
